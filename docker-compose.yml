@@ -1,0 +1,31 @@
+name: m-6-brief-0
+services:
+
+  prefect-server:
+    container_name: m-6-brief-0-prefect-server
+    image: prefecthq/prefect:3-latest
+    ports:
+    - "4200:4200"
+    # UI + API
+    # persistance SQLite
+    # volumes:
+    # - prefect_data:/root/.prefect
+    # restart: unless-stopped
+    command: prefect server start --host 0.0.0.0
+
+  random-check-with-server:
+    container_name: m-6-brief-0-prefect-flow
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM  python:3.11-slim
+        WORKDIR /app
+        COPY . /app
+        RUN pip install --no-cache-dir -r requirements.txt
+    depends_on:
+    - prefect-server
+    environment:
+    - PREFECT_API_URL=http://prefect-server:4200/api
+    - PYTHONIOENCODING=utf-8
+    # restart: unless-stopped
+    command: python flow.py
